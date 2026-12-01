@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Build the fixed TRAIN task set and execute one navigation run."""
+"""Run the complete offline self-improvement process."""
 
 import argparse
 from pathlib import Path
-import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-DEFAULT_SCENES = ROOT / "data" / "scene_datasets"
+sys.path.insert(0, str(HERE))
+
+from engine import run
+from task_builder import build_train_tasks
 
 
 def main(argv=None):
@@ -20,37 +22,14 @@ def main(argv=None):
     output = args.output if args.output.is_absolute() else HERE / args.output
     output.mkdir(parents=True, exist_ok=True)
     task_file = output / "train_tasks.json"
-
-    build_command = [
-        sys.executable,
-        str(HERE / "make_train_tasks.py"),
-        "--dataset",
-        str(args.dataset.resolve()),
-        "--output",
-        str(task_file.resolve()),
-    ]
-    build = subprocess.run(build_command, cwd=ROOT)
-    if build.returncode:
-        return build.returncode
-
-    run_command = [
-        sys.executable,
-        "-m",
-        "eval",
-        "--registration",
-        str(task_file.resolve()),
-        "--data-path",
-        str(args.dataset.resolve()),
-        "--scenes-dir",
-        str(DEFAULT_SCENES.resolve()),
-        "--episode",
-        "all",
-        "--gpu",
-        "0",
-        "--output-root",
-        str((output / "baseline").resolve()),
-    ]
-    return subprocess.run(run_command, cwd=ROOT).returncode
+    try:
+        build_train_tasks(args.dataset, task_file)
+        selected = run(output, task_file, args.dataset)
+    except (OSError, ValueError, RuntimeError, KeyError) as exc:
+        parser.error(str(exc))
+    print(f"Selected version: {selected}")
+    print(f"Output: {output}")
+    return 0
 
 
 if __name__ == "__main__":
