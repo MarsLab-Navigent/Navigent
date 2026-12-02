@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/navigent-leaderboard-en-v2.png" width="100%" alt="R2R-CE val-unseen ranking by success rate over the full 1,839 episodes, with Navigent first at 84.0%">
+  <img src="assets/navigent-leaderboard-en-v3.png" width="100%" alt="R2R-CE val-unseen ranking by success rate over the full 1,839 episodes, with Navigent first at 84.0%">
 </p>
 
 https://github.com/user-attachments/assets/31eb358a-a41a-428d-bee4-22b1b1fcb72f
